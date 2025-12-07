@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cent NRI Bot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #d1d7db;
+    }
+    .chat-scroll::-webkit-scrollbar { width: 4px; }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 4px;
+    }
+    .bg-wa-pattern {
+      background-color: #efeae2;
+      background-image: url("https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png");
+      background-repeat: repeat;
+    }
+    .btn-wa {
+      background-color: white;
+      color: #008069;
+      border: 1px solid #f0f0f0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+    .btn-wa:active { background-color: #f0f2f5; transform: scale(0.98); }
+  </style>
+</head>
+<body class="h-screen w-full flex justify-center items-center p-0 sm:p-4">
+  <div class="w-full max-w-[450px] h-full bg-white sm:rounded-[20px] shadow-2xl overflow-hidden relative flex flex-col border border-slate-300">
+    <!-- HEADER -->
+    <div class="bg-[#075e54] text-white p-3 shadow-md z-10 flex items-center gap-3 shrink-0">
+      <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[11px] font-semibold border border-white/20">
+        CBI
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight tracking-wide">Cent NRI Bot</h1>
+        <p class="text-[10px] text-white/80">Your Digital Assistant</p>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="flex-1 overflow-hidden relative flex flex-col">
+      <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-2 chat-scroll bg-wa-pattern"></div>
+
+      <!-- INPUT -->
+      <div class="bg-[#f0f2f5] p-2 px-3 flex items-center gap-2 shrink-0 border-t border-slate-200">
+        <button
+          id="homeBtn"
+          type="button"
+          class="px-3 py-2 text-[11px] rounded-full bg-white border border-slate-200 shadow-sm text-slate-700 font-semibold"
+        >
+          Home
+        </button>
+        <form id="chatForm" class="flex-1 flex gap-2 items-center">
+          <div class="bg-white flex-1 rounded-full px-4 py-2 flex items-center shadow-sm">
+            <input
+              id="userInput"
+              type="text"
+              placeholder="Type a message"
+              class="flex-1 bg-transparent outline-none text-sm text-slate-700 placeholder-slate-400"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-10 h-10 bg-[#00a884] text-white rounded-full flex items-center justify-center shadow-md active:scale-95 transition-transform"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M2.94 2.94a.75.75 0 0 1 .82-.17l13 5a.75.75 0 0 1 0 1.38l-13 5A.75.75 0 0 1 2 13.5v-3.8l7.25-.2a.25.25 0 0 0 0-.5L2 8.8V4.5a.75.75 0 0 1 .94-.72z" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Knowledge base from Admin
+    const botResponses = {"ROOT":{"text":"👋 **Hello! I am Cent NRI Bot.**\n\nI am your Digital Assistant for all Non-Resident banking queries.\n\n**Select a topic below or type your query:**","options":[{"label":"1. Definitions (NRI/PIO/OCI) 🆔","sub":"NRI / PIO / OCI / Seafarer","next":"MENU_DEF"},{"label":"2. Various Accounts 🏦","sub":"NRE, NRO, FCNR, SNRR","next":"MENU_ACCOUNTS"},{"label":"3. Account Features 🔍","sub":"Deep Dive into Rules","next":"MENU_FEATURES"},{"label":"4. Documentation 📄","sub":"Checklists for all types","next":"MENU_DOCS"},{"label":"5. Joint Accounts 🤝","sub":"Who can hold with whom?","next":"MENU_JOINT"},{"label":"6. Power of Attorney ⚖️","sub":"Mandate Holder Rules","next":"MENU_POA"},{"label":"7. Status Change ✈️","sub":"Resident ↔ NRI","next":"MENU_STATUS"},{"label":"8. Foreign Students 🎓","sub":"Study in India Rules","next":"MENU_FOREIGN_STUDENT"},{"label":"9. Pakistan & Bangladesh 🇵🇰🇧🇩","sub":"Restricted Nationals","next":"MENU_PAKBANGLA"},{"label":"10. PPF Rules for NRI 📈","sub":"Public Provident Fund","next":"MENU_PPF"}]},"MENU_DEF":{"text":"🆔 **Definitions**\nSelect category:","options":[{"label":"Non-Resident Indian (NRI)","next":"DEF_NRI"},{"label":"Person of Indian Origin (PIO)","next":"DEF_PIO"},{"label":"Overseas Citizen of India (OCI)","next":"DEF_OCI"},{"label":"Seafarer (Mariner) ⚓","next":"DEF_SEAFARER"},{"label":"Main Menu 🏠","next":"ROOT"}]},"DEF_NRI":{"text":"👤 **Non-Resident Indian (NRI)**\n\nA person resident outside India who is a citizen of India.\n\n**Includes:**\n1. Indian citizens who proceed abroad for employment.\n2. Indian citizens carrying on business or vocation outside India.\n3. Indian citizens staying abroad for an uncertain period.\n4. **Students** going abroad for studies are treated as NRIs.","options":[{"label":"Back to Definitions","next":"MENU_DEF"}]},"DEF_PIO":{"text":"👤 **Person of Indian Origin (PIO)**\n\nA person resident outside India who is a citizen of any country **other than Bangladesh or Pakistan**, if:\n\n1. They held an Indian Passport at any time.\n2. OR their parent or grandparent was a citizen of India (under Constitution/Citizenship Act 1955).\n3. OR they are a spouse of an Indian Citizen or a person referred to in (1) or (2).","options":[{"label":"Back to Definitions","next":"MENU_DEF"}]},"DEF_OCI":{"text":"👤 **Overseas Citizen of India (OCI)**\n\nA cardholder registered as OCI under the Citizenship Act, 1955.\n\n**Banking Rights:**\nOCIs are treated at par with NRIs for all banking and financial facilities (NRE/NRO/FCNR accounts, Loans, Investments) under current guidelines.","options":[{"label":"Back to Definitions","next":"MENU_DEF"}]},"DEF_SEAFARER":{"text":"⚓ **Seafarer (Mariner)**\n\nIndian citizens employed by foreign shipping companies.\n\n**NRI Status:**\nThey become NRIs if they are outside India for employment for 182 days or more in a year. They can open NRE/NRO/FCNR accounts.","options":[{"label":"Back to Definitions","next":"MENU_DEF"}]},"MENU_ACCOUNTS":{"text":"🏦 **Various Accounts Available**\n\n1. **NRE** (Non-Resident External) Rupee Account.\n2. **NRO** (Non-Resident Ordinary) Rupee Account.\n3. **FCNR(B)** (Foreign Currency Non-Resident Bank) Account.\n4. **SNRR** (Special Non-Resident Rupee) Account.","options":[{"label":"Go to Features (Detailed)","next":"MENU_FEATURES"},{"label":"Main Menu 🏠","next":"ROOT"}]},"MENU_FEATURES":{"text":"🔍 **Features Deep Dive**\nSelect account for full guidelines:","options":[{"label":"NRE Features 📘","next":"FEAT_NRE_MENU"},{"label":"NRO Features 📗","next":"FEAT_NRO_MENU"},{"label":"FCNR(B) Features 📙","next":"FEAT_FCNR_MENU"},{"label":"SNRR Features 🏢","next":"FEAT_SNRR_MENU"},{"label":"Main Menu 🏠","next":"ROOT"}]},"FEAT_NRE_MENU":{"text":"📘 **NRE Account Features**","options":[{"label":"Eligibility (Who can open?) 👥","next":"NRE_WHO"},{"label":"Credits (Money In) 📥","next":"NRE_CREDITS"},{"label":"Debits (Money Out) 📤","next":"NRE_DEBITS"},{"label":"Tax & Interest 📉","next":"NRE_TAX"},{"label":"Loans Against NRE 💸","next":"NRE_LOANS"},{"label":"Back to Features","next":"MENU_FEATURES"}]},"NRE_WHO":{"text":"👥 **NRE Eligibility: Who can open?**\n\n✅ **Permitted:**\n1. **NRIs:** Indian citizens residing abroad for work/business/uncertain duration.\n2. **PIOs / OCIs:** Foreign citizens of Indian Origin.\n3. **Students:** Studying abroad (Status changes to NRI upon leaving India).\n4. **Seafarers:** Crew members of foreign vessels/shipping companies/airlines.\n\n❌ **Prohibited:**\n1. Foreign Nationals (Tourists).\n2. Citizens of Bangladesh/Pakistan (require prior approval).\n3. Entities/Companies (NRE is primarily for individuals).","options":[{"label":"Back to NRE Menu","next":"FEAT_NRE_MENU"}]},"NRE_CREDITS":{"text":"📥 **NRE: Permissible Credits**\n\n1. Proceeds of remittances to India in any permitted currency.\n2. Personal cheques drawn on foreign account.\n3. Proceeds of Foreign Currency Notes/Travellers cheques tendered **personally** by account holder during temporary visit (CDF required if >USD 5000/10000).\n4. Transfers from other NRE/FCNR(B) accounts.\n5. Interest accruing on the funds held in the account.\n6. Current income (like interest, dividend, pension) provided the original investment was made from NRE/remittance.\n7. Maturity proceeds of Govt securities/National Plan/Savings Certificates bought via remittance.\n8. Refund of share/debenture application money (if subscription was via remittance).","options":[{"label":"Back to NRE Menu","next":"FEAT_NRE_MENU"}]},"NRE_DEBITS":{"text":"📤 **NRE: Permissible Debits**\n\n1. Local disbursements (freely allowed for any purpose).\n2. Remittances outside India (freely allowed).\n3. Transfer to other NRE/FCNR(B) accounts.\n4. Investments in shares/securities/commercial paper/immovable property in India (subject to FDI norms).\n5. Payment for flat/house purchase in India.\n\n🛑 **Prohibited:** Payment for purchase of Agricultural Land, Plantation, or Farm House.","options":[{"label":"Back to NRE Menu","next":"FEAT_NRE_MENU"}]},"NRE_TAX":{"text":"📉 **NRE: Tax & Interest**\n\n• **Interest Rate:** As per bank policy (cannot be higher than domestic rates).\n• **Income Tax:** Interest income is **exempt** under Section 10(4)(ii) of IT Act.\n• **Wealth Tax:** Balances are exempt.\n• **Currency:** Held in Indian Rupees (INR). Exchange risk is borne by the depositor.","options":[{"label":"Back to NRE Menu","next":"FEAT_NRE_MENU"}]},"NRE_LOANS":{"text":"💸 **NRE: Loans Against Deposit**\n\n**1. Loan in India (to Account Holder):**\n• Purpose: Personal/Business use.\n• Prohibited for: Relending, Agriculture, Real Estate investment.\n• Repayment: Adjustment of deposit or inward remittance.\n\n**2. Loan in India (to Third Party):**\n• Allowed with depositor's consent.\n• Condition: Third party must use funds in India only.\n\n**3. Loan Outside India:**\n• Allowed to account holder or third party against pledge of NRE deposit.","options":[{"label":"Back to NRE Menu","next":"FEAT_NRE_MENU"}]},"FEAT_NRO_MENU":{"text":"📗 **NRO Account Features**","options":[{"label":"Eligibility (Who can open?) 👥","next":"NRO_WHO"},{"label":"Credits (Money In) 📥","next":"NRO_CREDITS"},{"label":"Debits (Money Out) 📤","next":"NRO_DEBITS"},{"label":"Tax & Repatriation 💰","next":"NRO_REPAT"},{"label":"Back to Features","next":"MENU_FEATURES"}]},"NRO_WHO":{"text":"👥 **NRO Eligibility: Who can open?**\n\n✅ **Permitted:**\n1. **Any Person Resident Outside India** (includes NRIs, PIOs, Foreign Citizens).\n2. **Foreign Tourists:** Can open NRO for max 6 months.\n3. **Foreign Students:** Studying in India.\n4. **Citizens of Nepal & Bhutan:** Permitted.\n\n⚠️ **Restricted:**\n1. Citizens of **Pakistan & Bangladesh**: Special rules apply (Check Tab 9).","options":[{"label":"Back to NRO Menu","next":"FEAT_NRO_MENU"}]},"NRO_CREDITS":{"text":"📥 **NRO: Permissible Credits**\n\n1. Inward remittances from outside India.\n2. Legitimate dues in India of the account holder (Rent, Pension, Dividend, Interest).\n3. Sale proceeds of assets (immovable property included) acquired out of rupee/foreign funds.\n4. Gifts or loans in Rupees from a Resident Relative (subject to LRS limits).\n5. Transfers from other NRO accounts.\n\n⚠️ **Cash Note:** Rupee cash deposit allowed only if supported by documentary evidence of legitimate dues.","options":[{"label":"Back to NRO Menu","next":"FEAT_NRO_MENU"}]},"NRO_DEBITS":{"text":"📤 **NRO: Permissible Debits**\n\n1. Local payments (freely allowed).\n2. Transfers to other NRO accounts.\n3. Remittance of **Current Income** (Rent, Dividend, Pension, Interest) net of applicable taxes.\n4. Remittance of **Capital Assets** (USD 1 Million Scheme) for bona fide purposes.\n5. Transfer to NRE account (Restricted, subject to 15CA/CB and $1M limit).","options":[{"label":"Back to NRO Menu","next":"FEAT_NRO_MENU"}]},"NRO_REPAT":{"text":"💰 **NRO: Tax & Repatriation**\n\n• **Tax:** Interest is **Taxable**. TDS applies (30% + Surcharge + Cess). DTAA benefits available for lower tax rate.\n• **Repatriation:**\n  - Current Income: Fully repatriable.\n  - Capital (Principal): **USD 1 Million per Financial Year** (for all bona fide purposes) subject to tax compliance.","options":[{"label":"Back to NRO Menu","next":"FEAT_NRO_MENU"}]},"FEAT_FCNR_MENU":{"text":"📙 **FCNR(B) Account Features**","options":[{"label":"Eligibility (Who can open?) 👥","next":"FCNR_WHO"},{"label":"Currency & Tenure 💱","next":"FCNR_BASIC"},{"label":"Credits & Debits 📋","next":"FCNR_OPS"},{"label":"Interest & Risk 📉","next":"FCNR_RISK"},{"label":"Back to Features","next":"MENU_FEATURES"}]},"FCNR_WHO":{"text":"👥 **FCNR(B) Eligibility**\n\n✅ **Permitted:**\n1. **NRIs:** Indian citizens resident outside India.\n2. **PIOs / OCIs:** Persons of Indian Origin.\n\n❌ **Prohibited:**\n1. Foreign Nationals (Non-PIO).\n2. Resident Indians (except Returning Indians via RFC or RRA).\n3. Joint holding with Resident is allowed only on 'Former or Survivor' basis.","options":[{"label":"Back to FCNR Menu","next":"FEAT_FCNR_MENU"}]},"FCNR_BASIC":{"text":"💱 **FCNR: Basics**\n\n• **Type:** Term Deposit ONLY (No Savings).\n• **Tenure:** Minimum 1 Year, Maximum 5 Years.\n• **Currencies:** USD, GBP, EUR, CAD, AUD.\n• **Conversion:** Funds are held in foreign currency; no conversion to INR at booking (Protects against INR depreciation).","options":[{"label":"Back to FCNR Menu","next":"FEAT_FCNR_MENU"}]},"FCNR_OPS":{"text":"📋 **FCNR: Credits & Debits**\n\n• **Credits:** Same as NRE (Inward remittance, Personal tender of FX, Interest, Transfers).\n• **Debits:** Local disbursements (converted to INR at daily rate), Remittance abroad, Transfers to NRE/FCNR.\n• **Loans:** Permitted in India (Rupees) and Abroad (Foreign Currency) against the deposit.","options":[{"label":"Back to FCNR Menu","next":"FEAT_FCNR_MENU"}]},"FCNR_RISK":{"text":"📉 **FCNR: Interest & Risk**\n\n• **Interest Payment:** Payable on maturity (compounded half-yearly).\n• **Tax:** Exempt from Income Tax in India.\n• **Exchange Risk:** Borne by the Bank (Depositor gets back foreign currency, so no loss due to INR depreciation).","options":[{"label":"Back to FCNR Menu","next":"FEAT_FCNR_MENU"}]},"FEAT_SNRR_MENU":{"text":"🏢 **SNRR Features**\n\n• **Eligibility:** Person resident outside India having business interest in India.\n• **Use:** Bona fide transactions in Rupees concurrent with business.\n• **Interest:** Non-interest bearing.\n• **Repatriability:** Fully repatriable.\n• **Tenure:** Concurrent with contract/business.","options":[{"label":"Back to Features","next":"MENU_FEATURES"}]},"MENU_DOCS":{"text":"📄 **Documentation Checklists**\nSelect Customer Type:","options":[{"label":"NRI Docs 📋","next":"DOC_NRI"},{"label":"Seafarer (Mariner) Docs ⚓","next":"DOC_SEAFARER"},{"label":"PIO/OCI Docs 📋","next":"DOC_PIO"},{"label":"Foreign Tourist Docs 📋","next":"DOC_TOURIST"},{"label":"Foreign Student Docs 🎓","next":"DOC_FOREIGN_STUDENT"},{"label":"FATCA / CRS 🌍","next":"DOC_FATCA"},{"label":"Main Menu 🏠","next":"ROOT"}]},"DOC_NRI":{"text":"📋 **NRI Documents**\n\n1. **Proof of Identity:** Valid Passport.\n2. **Proof of Status:** Valid Visa / Work Permit / Residence Card.\n3. **Proof of Address (Overseas):** Utility Bill / Bank Statement / DL.\n4. **Proof of Address (India):** Aadhaar / Passport / Voter ID.\n5. **PAN Card** (or Form 60).\n6. **Photographs**: Recent passport size.\n7. **Funding:** Cheque/Draft/Remittance.","options":[{"label":"Back to Docs","next":"MENU_DOCS"}]},"DOC_SEAFARER":{"text":"⚓ **Seafarer (Mariner) Documents**\n*(As per Bank Norms)*\n\n1. **Valid Passport**.\n2. **Continuous Discharge Certificate (CDC)**: Copy of CDC with valid disembarkation stamp (not older than 6 months usually).\n3. **Valid Contract:** Copy of valid contract with the shipping company (If not on leave).\n4. **Expired Contract + Last Pay Slip:** If disembarkation stamp is < 6 months old.\n5. **FEMA Declaration:** Confirming NRI status (182 days rule).\n6. **PAN Card**.\n7. **Address Proof:** Overseas or Indian address (Permanent).","options":[{"label":"Back to Docs","next":"MENU_DOCS"}]},"DOC_PIO":{"text":"📋 **PIO / OCI Documents**\n\n1. **Proof of Identity:** Valid Foreign Passport.\n2. **Proof of Origin:** OCI Card / PIO Card / Old Indian Passport / Parents' Indian Proof.\n3. **Proof of Address:** Overseas and Indian (if any).\n4. **PAN Card**.\n5. **Photographs**.","options":[{"label":"Back to Docs","next":"MENU_DOCS"}]},"DOC_TOURIST":{"text":"📋 **Foreign Tourist Documents**\n\n1. Valid Foreign Passport.\n2. Valid Indian Visa.\n3. Permanent Address Proof (Home Country).\n4. Local Address Proof (Hotel confirmation / Letter from host).\n5. Photographs.\n\n*Note: Account valid for 6 months only.*","options":[{"label":"Back to Docs","next":"MENU_DOCS"}]},"DOC_FOREIGN_STUDENT":{"text":"🎓 **Foreign Student Documents**\n\n**Mandatory Documents (RBI):**\n1. **Passport** (with valid Visa & Immigration endorsement) containing **Proof of Identity** AND **Proof of Address in Home Country**.\n2. **Admission Letter** from the Educational Institution.\n\n**Note:** If local address proof is not available, account can be opened with the above. Student must submit local address within 30 days.","options":[{"label":"View Student Rules","next":"MENU_FOREIGN_STUDENT"},{"label":"Back to Docs","next":"MENU_DOCS"}]},"DOC_FATCA":{"text":"🌍 **FATCA & CRS Compliance Hub**\n\nSelect a topic to view details:","options":[{"label":"Definitions (What is it?) 📖","next":"FATCA_DEF"},{"label":"Requirements (What to collect?) 📝","next":"FATCA_REQ"},{"label":"Back to Docs","next":"MENU_DOCS"}]},"FATCA_DEF":{"text":"📖 **Definitions**\n\n**FATCA (Foreign Account Tax Compliance Act):**\nA United States law designed to prevent tax evasion by US persons using offshore banking facilities. Indian banks are required to report accounts of US Persons to tax authorities.\n\n**CRS (Common Reporting Standard):**\nA global standard developed by the OECD for the Automatic Exchange of Information (AEOI). It requires financial institutions to identify and report accounts of tax residents of other participating jurisdictions.","options":[{"label":"Check Requirements","next":"FATCA_REQ"},{"label":"Back to FATCA Menu","next":"DOC_FATCA"}]},"FATCA_REQ":{"text":"📝 **Requirements & Due Diligence**\n\n**1. Self-Certification:**\nObtain a valid Self-Certification form from the customer declaring their Country of Tax Residence.\n\n**2. Tax Identification Number (TIN):**\nIf the customer is a tax resident of any country other than India, the TIN of that country is **mandatory**.\n\n**3. Indicia Check:**\nScreen for US indicia (US Place of birth, US address, US phone number, Standing instructions to US account).","options":[{"label":"Back to FATCA Menu","next":"DOC_FATCA"}]},"MENU_JOINT":{"text":"🤝 **Joint Account Applicability**\nPrimary Holder is NRI. Who is Second Holder?","options":[{"label":"Another NRI 🌏","next":"JOINT_NRI"},{"label":"Resident (Relative) 👪","next":"JOINT_RES_REL"},{"label":"Resident (Non-Relative) 🚫","next":"JOINT_RES_OTHER"},{"label":"Main Menu 🏠","next":"ROOT"}]},"JOINT_NRI":{"text":"✅ **NRI + NRI**\n\n• **Applicable Accounts:** NRE, NRO, FCNR(B).\n• **Mode of Operation:** 'Former or Survivor' OR 'Either or Survivor'.\n• **Repatriation:** Full rights to both.","options":[{"label":"Back to Joint Menu","next":"MENU_JOINT"}]},"JOINT_RES_REL":{"text":"⚠️ **NRI + Resident Relative**\n\n• **Definition:** 'Relative' as per Companies Act, 2013.\n• **NRE / FCNR:** Allowed.\n  - **Condition:** 'Former or Survivor' ONLY. (Resident operates only on death of NRI).\n• **NRO:** Allowed.\n  - **Condition:** 'Former or Survivor' ONLY.","options":[{"label":"Back to Joint Menu","next":"MENU_JOINT"}]},"JOINT_RES_OTHER":{"text":"🚫 **NRI + Resident (Non-Relative)**\n\n• **NRE / FCNR:** **NOT PERMITTED**.\n• **NRO:** Allowed.\n  - **Condition:** 'Former or Survivor' ONLY.","options":[{"label":"Back to Joint Menu","next":"MENU_JOINT"}]},"MENU_POA":{"text":"⚖️ **Power of Attorney (PoA)**\n\nWhat can a Resident PoA holder do in NRI accounts?","options":[{"label":"Allowed Operations ✅","next":"POA_ALLOWED"},{"label":"Prohibited Operations ❌","next":"POA_PROHIBITED"},{"label":"Main Menu 🏠","next":"ROOT"}]},"POA_ALLOWED":{"text":"✅ **Allowed Operations by Resident PoA**\n\n1. Making local payments in Rupees on behalf of the NRI (Sign cheques).\n2. Remittance of funds to the **Account Holder** (NRI) abroad.\n3. Investment in India (in line with FDI norms).\n4. Renewal of Fixed Deposits.","options":[{"label":"Check Prohibited","next":"POA_PROHIBITED"},{"label":"Back to PoA","next":"MENU_POA"}]},"POA_PROHIBITED":{"text":"❌ **Prohibited Operations by Resident PoA**\n\n1. Opening NRE/NRO/FCNR accounts.\n2. Repatriating funds outside India (except to the account holder).\n3. Transferring funds to other NRE accounts.\n4. Making gifts to residents.\n5. Making payments to third parties outside India.","options":[{"label":"Back to PoA","next":"MENU_POA"}]},"MENU_STATUS":{"text":"✈️ **Change in Residential Status**\nSelect scenario:","options":[{"label":"Resident ➝ NRI (Moving Abroad)","next":"STATUS_RES_TO_NRI"},{"label":"NRI ➝ Resident (Returning)","next":"STATUS_NRI_TO_RES"},{"label":"Main Menu 🏠","next":"ROOT"}]},"STATUS_RES_TO_NRI":{"text":"🛫 **Resident becomes NRI**\n\n1. **Notify Bank:** Immediate notification required.\n2. **Existing Savings:** Must be designated as **NRO Account**.\n3. **Existing FDs:** Convert to **NRO Fixed Deposits** (Interest rate remains same till maturity).\n4. **New Accounts:** Can open NRE/FCNR(B) with new status proofs.","options":[{"label":"Back to Status","next":"MENU_STATUS"}]},"STATUS_NRI_TO_RES":{"text":"🛬 **NRI returns to India (Permanently)**\n\n1. **Notify Bank:** Immediate notification required.\n2. **NRE/FCNR Accounts:**\n   - Convert to **Resident Rupee Account**.\n   - OR Convert to **RFC (Resident Foreign Currency)** Account (to keep funds in FX).\n3. **NRO Account:** Convert to standard Resident Savings Account.","options":[{"label":"Back to Status","next":"MENU_STATUS"}]},"MENU_FOREIGN_STUDENT":{"text":"🎓 **Foreign Students Studying in India**\n*Ref: Bank Guidelines on Deposits*\n\nBanks can open **NRO Accounts** for foreign students. Select topic:","options":[{"label":"KYC & Address Proof Rule 📄","next":"FS_KYC"},{"label":"First 30 Days Restrictions ⏳","next":"FS_30DAYS"},{"label":"Permitted Credits/Debits 💵","next":"FS_OPS"},{"label":"Main Menu 🏠","next":"ROOT"}]},"FS_KYC":{"text":"📄 **KYC for Foreign Students**\n\n**Mandatory ID/Address Proof:**\n• **Passport** (with valid Visa & Immigration endorsement) which contains **Proof of Identity** AND **Proof of Address in Home Country**.\n• **AND** Letter of admission from the Educational Institution.\n\n**If Local Address is NOT available:**\n• Account opens on basis of above documents.\n• Student must submit Local Address Proof (Rent Agreement / Hostel Letter) within **30 Days**.","options":[{"label":"Check 30 Days Rule","next":"FS_30DAYS"}]},"FS_30DAYS":{"text":"⏳ **Rules for First 30 Days (Pending Local Address)**\n\nIf the account is opened without local address proof:\n1. **Max Credit Limit:** Foreign remittance up to **USD 1,000** only.\n2. **Max Withdrawal Cap:** Rs. 50,000 per month.\n\n*Once local address proof is submitted, account becomes normal NRO.*","options":[{"label":"Check Operations","next":"FS_OPS"}]},"FS_OPS":{"text":"💵 **Foreign Student Account Operations**\n\n• **Credits:** Inward remittance from home country, Scholarship/Stipend from Indian sources.\n• **Debits:** Local payments (Fees, Rent, Living expenses).\n• **Repatriation:** On completion of studies, balance can be repatriated (converted to FX) provided source was inward remittance.","options":[{"label":"Back to Student Menu","next":"MENU_FOREIGN_STUDENT"}]},"MENU_PAKBANGLA":{"text":"🇵🇰🇧🇩 **Pakistan & Bangladesh Nationals**\n\nRules vary by nationality. Select category:","options":[{"label":"Pakistan Nationals 🇵🇰","next":"PB_PAKISTAN"},{"label":"Bangladesh Nationals 🇧🇩","next":"PB_BANGLADESH"},{"label":"Entities (Both Countries) 🏢","next":"PB_ENTITIES"},{"label":"Minority Community Exception ✅","next":"PB_EXCEPTION"},{"label":"Reporting Requirements 📝","next":"PB_REPORTING"},{"label":"Main Menu 🏠","next":"ROOT"}]},"PB_PAKISTAN":{"text":"🛑 **Pakistan Nationals (Individual)**\n\n• **Requirement:** PRIOR approval from Reserve Bank of India is **MANDATORY** for opening any account.\n• **Procedure:** Bank must forward the application to RBI for consideration.","options":[{"label":"Check Exception","next":"PB_EXCEPTION"},{"label":"Back to Menu","next":"MENU_PAKBANGLA"}]},"PB_BANGLADESH":{"text":"✅ **Bangladesh Nationals (Individual)**\n\n• **Requirement:** PRIOR RBI approval is **NOT** required for opening an NRO account.\n• **Condition:** Individual must hold a **valid Visa** and **valid Residential Permit** issued by the Foreigner Registration Office (FRO) / Foreigner Regional Registration Office (FRRO) concerned.","options":[{"label":"Check Entities","next":"PB_ENTITIES"},{"label":"Back to Menu","next":"MENU_PAKBANGLA"}]},"PB_ENTITIES":{"text":"🛑 **Entities (Pakistan & Bangladesh)**\n\n• **Rule:** Entities owned or controlled by nationals of Pakistan or Bangladesh require **PRIOR RBI Approval** to open any account.\n• **No Exceptions:** This applies even if the entity is registered elsewhere.","options":[{"label":"Back to Menu","next":"MENU_PAKBANGLA"}]},"PB_EXCEPTION":{"text":"✅ **Minority Community Exception**\n\nCitizens of Bangladesh/Pakistan belonging to **minority communities** (Hindus, Sikhs, Buddhists, Jains, Parsis, Christians) residing in India on a **Long Term Visa (LTV)** can open **ONE NRO Account** without prior RBI approval.\n\n**Conditions:**\n1. Valid LTV and Residential Permit.\n2. Only ONE NRO Account (Savings/Current) permitted.\n3. Converts to Resident account upon citizenship.","options":[{"label":"Check Reporting","next":"PB_REPORTING"},{"label":"Back to Menu","next":"MENU_PAKBANGLA"}]},"PB_REPORTING":{"text":"📝 **Reporting Requirements**\n\n**For LTV Accounts:**\n• Banks must submit a **Quarterly Return** to the **Ministry of Home Affairs (Foreigners Division)** regarding such accounts.\n\n**For RBI Approved Accounts:**\n• Reporting must be done strictly as per the specific stipulations mentioned in the approval letter.","options":[{"label":"Back to Menu","next":"MENU_PAKBANGLA"}]},"MENU_PPF":{"text":"📈 **Public Provident Fund (PPF) Rules for NRIs**\nSelect query:","options":[{"label":"Can I Open New PPF? 🆕","next":"PPF_OPEN"},{"label":"Existing Account Rules 📒","next":"PPF_EXISTING"},{"label":"Maturity & Extension ⏳","next":"PPF_MATURITY"},{"label":"Main Menu 🏠","next":"ROOT"}]},"PPF_OPEN":{"text":"🆕 **Opening New PPF**\n\n❌ **Not Allowed:** Non-Resident Indians (NRIs) **cannot** open a new Public Provident Fund (PPF) account.","options":[{"label":"Check Existing Account","next":"PPF_EXISTING"},{"label":"Back to PPF Menu","next":"MENU_PPF"}]},"PPF_EXISTING":{"text":"📒 **Existing PPF Account**\n\nIf a Resident Indian opens a PPF account and subsequently becomes an NRI:\n\n✅ **Continue:** They can continue to subscribe to the fund until its maturity.\n⚠️ **Non-Repatriable:** The funds held in PPF are generally non-repatriable (subject to NRO rules).","options":[{"label":"Check Maturity Rules","next":"PPF_MATURITY"},{"label":"Back to PPF Menu","next":"MENU_PPF"}]},"PPF_MATURITY":{"text":"⏳ **Maturity & Extension**\n\n• **Extension:** NRIs are **NOT** allowed to extend the PPF account beyond the maturity period of 15 years.\n• **Interest:** Post-maturity, if the account is not closed, it will earn interest at the Post Office Savings Account rate (not the PPF rate), or as per current government notifications.","options":[{"label":"Back to PPF Menu","next":"MENU_PPF"}]}};
+
+    // Simple search over text
+    function searchDatabaseStaff(query) {
+      const q = query.toLowerCase();
+      const results = [];
+      Object.keys(botResponses).forEach(function(key) {
+        const node = botResponses[key];
+        if (!node || !node.text) return;
+        if (node.text.toLowerCase().indexOf(q) !== -1) {
+          const m = node.text.match(/\*\*(.*?)\*\*/);
+          const title = m ? m[1] : "Information";
+          results.push({ id: key, title: title });
+        }
+      });
+      const seen = {};
+      const unique = [];
+      results.forEach(function(r) {
+        if (!seen[r.id]) {
+          seen[r.id] = true;
+          unique.push(r);
+        }
+      });
+      return unique;
+    }
+
+    (function() {
+      var isStarted = false;
+      var messagesEl = document.getElementById('messages');
+      var inputEl = document.getElementById('userInput');
+      var formEl = document.getElementById('chatForm');
+      var homeBtn = document.getElementById('homeBtn');
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function formatText(text) {
+        if (!text) return '';
+        return text
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1<\/strong>')
+          .replace(/\n/g, '<br/>');
+      }
+
+      function addMessage(sender, text, options) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col ' + (sender === 'user' ? 'items-end' : 'items-start');
+
+        var bubble = document.createElement('div');
+        bubble.className =
+          (sender === 'user'
+            ? 'bg-[#dcf8c6] text-slate-900 rounded-tr-none '
+            : 'bg-white text-slate-900 rounded-tl-none ') +
+          'max-w-[85%] p-2 px-3 rounded-lg shadow-[0_1px_0.5px_rgba(0,0,0,0.13)] text-[14px] leading-snug whitespace-pre-line';
+
+        bubble.innerHTML =
+          '<span>' + formatText(text) + '<\/span>' +
+          '<div class="text-[9px] mt-1 text-right opacity-60">' +
+          new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) +
+          '<\/div>';
+
+        wrapper.appendChild(bubble);
+
+        if (sender === 'bot' && Array.isArray(options) && options.length) {
+          var btnContainer = document.createElement('div');
+          btnContainer.className = 'mt-1 flex flex-col gap-1 w-[85%]';
+          options.forEach(function(opt) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-wa px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-center';
+            btn.textContent = opt.label;
+            btn.addEventListener('click', function() {
+              handleOptionClick(opt.next, opt.label);
+            });
+            btnContainer.appendChild(btn);
+          });
+          wrapper.appendChild(btnContainer);
+        }
+
+        messagesEl.appendChild(wrapper);
+        scrollToBottom();
+      }
+
+      function clearMessages() {
+        messagesEl.innerHTML = '';
+      }
+
+      function showNode(id, userLabel) {
+        var node = botResponses[id];
+        if (!node) return;
+        if (userLabel) {
+          addMessage('user', userLabel);
+        }
+        addMessage('bot', node.text, node.options || []);
+      }
+
+      function handleHome() {
+        clearMessages();
+        var root = botResponses['ROOT'];
+        if (!root) return;
+        isStarted = true;
+        addMessage('bot', root.text, root.options || []);
+      }
+
+      function handleOptionClick(nextId, label) {
+        showNode(nextId, label);
+      }
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        var txt = (inputEl.value || '').trim();
+        if (!txt) return;
+        var q = txt.toLowerCase();
+        addMessage('user', txt);
+        inputEl.value = '';
+
+        setTimeout(function() {
+          if (!isStarted) {
+            if (['hi','hello','start','hey','menu'].some(function(w){ return q.indexOf(w) !== -1; })) {
+              isStarted = true;
+              var root = botResponses['ROOT'];
+              if (root) addMessage('bot', root.text, root.options || []);
+            } else {
+              addMessage('bot', "Please type 'Hi' to start.");
+            }
+            return;
+          }
+
+          var results = searchDatabaseStaff(q);
+          if (results.length > 0) {
+            var opts = results.map(function(r) { return { label: r.title, next: r.id }; });
+            addMessage('bot', 'I found ' + results.length + ' matching results for "' + txt + '":', opts);
+          } else {
+            var root = botResponses['ROOT'];
+            addMessage('bot', "I didn't find a specific match. Try a different keyword or use the menu buttons.", root ? root.options || [] : []);
+          }
+        }, 400);
+      }
+
+      formEl.addEventListener('submit', handleSubmit);
+      homeBtn.addEventListener('click', handleHome);
+
+      // Initial hint bubble
+      var hint = document.createElement('div');
+      hint.className = 'flex h-full items-center justify-center opacity-60';
+      hint.innerHTML =
+        '<div class="bg-[#dcf8c6] p-4 rounded-lg text-center shadow-sm text-xs">' +
+        '<p>Type <strong>"Hi"<\/strong> or tap <strong>Home<\/strong> to start.<\/p>' +
+        '<\/div>';
+      messagesEl.appendChild(hint);
+    })();
+  </script>
+</body>
+</html>
